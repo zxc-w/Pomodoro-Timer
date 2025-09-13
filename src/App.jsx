@@ -1,5 +1,8 @@
 import "./App.css";
 import { useState, useRef, useEffect } from "react";
+import LengthControl from "./components/LengthControl";
+import TimerDisplay from "./components/TimerDisplay";
+import Controls from "./components/Controls";
 
 function App() {
   const [breakLength, setBreakLength] = useState(5);
@@ -10,21 +13,21 @@ function App() {
   const intervalRef = useRef(null);
   const soundRef = useRef(null);
 
-  function handleBreakLength(e) {
+  function adjustBreakLength(e) {
     if (isCounting) return;
     if (e.target.textContent == "+")
       setBreakLength((prev) => (prev <= 59 ? prev + 1 : prev));
     else setBreakLength((prev) => (prev != 1 ? prev - 1 : prev));
   }
 
-  function handleSessionLength(e) {
+  function adjustSessionLength(e) {
     if (isCounting) return;
     if (e.target.textContent == "+")
       setSessionLength((prev) => (prev <= 59 ? prev + 1 : prev));
     else setSessionLength((prev) => (prev != 1 ? prev - 1 : prev));
   }
 
-  function handleTimer() {
+  function toggleTimer() {
     if (isCounting) {
       clearInterval(intervalRef.current);
       setIsCounting(false);
@@ -67,97 +70,28 @@ function App() {
     <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
       <div className="bg-white shadow-lg rounded-2xl p-6 w-full max-w-lg">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
-          <div className="flex flex-col items-center">
-            <span id="break-label" className="font-semibold mb-2 text-lg">
-              Break Length
-            </span>
-            <div className="flex items-center space-x-3">
-              <button
-                id="break-decrement"
-                className="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600"
-                onClick={handleBreakLength}
-              >
-                -
-              </button>
-              <p
-                id="break-length"
-                className="w-8 text-center text-xl font-mono"
-              >
-                {breakLength}
-              </p>
+          <LengthControl
+            id="break"
+            label="Break"
+            length={breakLength}
+            adjustLength={adjustBreakLength}
+          />
 
-              <button
-                id="break-increment"
-                className="px-3 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600"
-                onClick={handleBreakLength}
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-center">
-            <span id="session-label" className="font-semibold mb-2 text-lg">
-              Session Length
-            </span>
-            <div className="flex items-center space-x-3">
-              <button
-                id="session-decrement"
-                className="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600"
-                onClick={handleSessionLength}
-              >
-                -
-              </button>
-              <p
-                id="session-length"
-                className="w-8 text-center text-xl font-mono"
-              >
-                {sessionLength}
-              </p>
-
-              <button
-                id="session-increment"
-                className="px-3 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600"
-                onClick={handleSessionLength}
-              >
-                +
-              </button>
-            </div>
-          </div>
+          <LengthControl
+            id="session"
+            label="Session"
+            length={sessionLength}
+            adjustLength={adjustSessionLength}
+          />
         </div>
 
-        <div className="text-center mb-8">
-          <p id="timer-label" className="text-lg font-semibold mb-2">
-            {inSession ? "Session" : "Break"}
-          </p>
-          <p
-            id="time-left"
-            className="text-5xl font-mono font-bold text-gray-800"
-          >
-            {`${Math.floor(timerSeconds / 60)
-              .toString()
-              .padStart(2, "0")}:${(timerSeconds % 60)
-              .toString()
-              .padStart(2, "0")}`}
-          </p>
-        </div>
+        <TimerDisplay inSession={inSession} timerSeconds={timerSeconds} />
 
-        <div className="flex justify-center space-x-4">
-          <button
-            id="start_stop"
-            className="px-4 py-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600"
-            onClick={handleTimer}
-          >
-            {isCounting ? "Stop" : "Start"}
-          </button>
-          <button
-            id="reset"
-            className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600"
-            onClick={handleReset}
-          >
-            Reset
-          </button>
-        </div>
+        <Controls
+          toggleTimer={toggleTimer}
+          isCounting={isCounting}
+          handleReset={handleReset}
+        />
 
         <audio
           id="beep"
